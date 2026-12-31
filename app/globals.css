@@ -1,0 +1,390 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── Tokens ───────────────────────── */
+
+:root {
+  --bg: oklch(0.955 0.006 85); /* bone paper */
+  --bg-elevated: oklch(0.975 0.004 85);
+  --surface: oklch(0.925 0.008 85);
+  --fg: oklch(0.2 0.003 85); /* ink */
+  --fg-muted: oklch(0.4 0.006 85);
+  --fg-subtle: oklch(0.5 0.008 85);
+  --stroke: color-mix(in oklab, var(--fg) 12%, transparent);
+  --stroke-strong: color-mix(in oklab, var(--fg) 26%, transparent);
+  --signal: oklch(0.54 0.2 32); /* anatomical vermilion */
+  --signal-fg: oklch(0.98 0.01 85);
+
+  --glass-fill: oklch(0.99 0.004 85 / 0.5);
+  --glass-fill-strong: oklch(0.99 0.004 85 / 0.72);
+  --glass-edge: color-mix(in oklab, var(--fg) 9%, transparent);
+  --glass-highlight: oklch(1 0 0 / 0.85);
+  --glass-spot: oklch(1 0 0 / 0.7);
+  --glass-glow: color-mix(in oklab, var(--fg) 28%, transparent);
+  --glass-shadow: 0 1px 2px oklch(0.2 0.01 85 / 0.04), 0 18px 40px -18px oklch(0.2 0.01 85 / 0.18);
+  --ambient-a: oklch(0.82 0.07 215 / 0.55); /* sea */
+  --ambient-b: oklch(0.86 0.06 70 / 0.6); /* sand */
+  --ambient-c: oklch(0.8 0.09 32 / 0.28); /* warm signal */
+
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur-1: 120ms;
+  --dur-2: 240ms;
+  --dur-3: 600ms;
+
+  /* Legacy aliases still read by a few components. */
+  --accent: var(--signal);
+  --ring: var(--signal);
+}
+
+.dark {
+  --bg: oklch(0.16 0.002 85);
+  --bg-elevated: oklch(0.19 0.003 85);
+  --surface: oklch(0.205 0.003 85);
+  --fg: oklch(0.935 0.008 85);
+  --fg-muted: oklch(0.76 0.008 85);
+  --fg-subtle: oklch(0.64 0.008 85);
+  --signal: oklch(0.66 0.19 32);
+  --signal-fg: oklch(0.16 0.002 85);
+
+  --glass-fill: oklch(0.24 0.004 85 / 0.42);
+  --glass-fill-strong: oklch(0.22 0.004 85 / 0.72);
+  --glass-edge: oklch(1 0 0 / 0.09);
+  --glass-highlight: oklch(1 0 0 / 0.1);
+  --glass-spot: oklch(1 0 0 / 0.08);
+  --glass-glow: oklch(1 0 0 / 0.32);
+  --glass-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 24px 48px -20px oklch(0 0 0 / 0.6);
+  --ambient-a: oklch(0.45 0.08 215 / 0.45);
+  --ambient-b: oklch(0.42 0.05 70 / 0.35);
+  --ambient-c: oklch(0.5 0.12 32 / 0.22);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-stroke: var(--stroke);
+  --color-stroke-strong: var(--stroke-strong);
+  --color-signal: var(--signal);
+  --color-signal-fg: var(--signal-fg);
+  --color-accent: var(--signal);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+}
+
+@theme {
+  /* Six-step fluid scale. Nothing else is used for type size. */
+  --text-display: clamp(3rem, 20.5cqi, 22rem);
+  --text-display--line-height: 0.84;
+  --text-display--letter-spacing: -0.025em;
+  --text-h1: clamp(2.75rem, 6.5vw, 6rem);
+  --text-h1--line-height: 0.95;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(2rem, 4vw, 3.5rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: clamp(1.5rem, 2.2vw, 2rem);
+  --text-h3--line-height: 1.1;
+  --text-lead: clamp(1.125rem, 1.4vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.08em;
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    hanging-punctuation: first last;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-feature-settings: "ss01", "cv11";
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--signal);
+    color: var(--signal-fg);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--stroke-strong) transparent;
+  }
+}
+
+/* ───────────────────────── Components ───────────────────────── */
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .wrap {
+      padding-inline: 3rem;
+    }
+  }
+
+  .caption {
+    font-family: var(--font-geist-mono);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    letter-spacing: var(--text-caption--letter-spacing);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-subtle);
+  }
+
+  .link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--stroke-strong);
+    transition:
+      text-decoration-color var(--dur-2) var(--ease),
+      text-underline-offset var(--dur-2) var(--ease);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.3em;
+  }
+
+  .rule {
+    border-color: var(--stroke);
+  }
+
+  .chart-grid {
+    background-image:
+      linear-gradient(var(--stroke) 1px, transparent 1px),
+      linear-gradient(90deg, var(--stroke) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.3rem;
+    height: 1.3rem;
+    padding: 0 0.3rem;
+    border: 1px solid var(--stroke-strong);
+    border-radius: 3px;
+    font-family: var(--font-geist-mono);
+    font-size: 0.65rem;
+    color: var(--fg-muted);
+  }
+
+  /* Frosted surface: translucent fill, blur of the ambient light behind, a lit top edge. */
+  .glass {
+    position: relative;
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-highlight),
+      var(--glass-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+  .glass-strong {
+    position: relative;
+    background: var(--glass-fill-strong);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-highlight),
+      var(--glass-shadow);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+  }
+
+  /* Cursor-lit glass: --mx/--my are set by <GlassCard>; a soft spotlight and a rim glow follow the pointer. */
+  .glass-lit {
+    isolation: isolate;
+  }
+  .glass-lit::before,
+  .glass-lit::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease);
+  }
+  .glass-lit::before {
+    z-index: -1;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--glass-spot), transparent 45%);
+  }
+  .glass-lit::after {
+    padding: 1px;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--glass-glow), transparent 60%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .glass-lit:hover::before,
+  .glass-lit:hover::after,
+  .glass-lit:focus-within::before,
+  .glass-lit:focus-within::after {
+    opacity: 1;
+  }
+}
+
+/* ───────────────────────── Scroll-driven motion ───────────────────────── */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .wipe {
+      animation: wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 35%;
+    }
+    .draw {
+      stroke-dasharray: var(--len, 1000);
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
+}
+
+/* ───────────────────────── View transitions ───────────────────────── */
+
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-old(.page) {
+  animation: var(--dur-1) ease-in both vt-fade reverse;
+}
+::view-transition-new(.page) {
+  animation:
+    var(--dur-2) var(--ease) var(--dur-1) both vt-fade,
+    var(--dur-3) var(--ease) both vt-rise;
+}
+::view-transition-group(.morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease);
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-rise {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Theme switch: the new snapshot is revealed by a clip-path circle from JS. */
+html[data-theme-switching] * {
+  view-transition-name: none !important;
+}
+html[data-theme-switching]::view-transition-old(root),
+html[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ───────────────────────── Reduced motion ───────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
